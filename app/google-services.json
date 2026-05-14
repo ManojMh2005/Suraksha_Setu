@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "945227552069",
+    "project_id": "suraksha-setu1",
+    "storage_bucket": "suraksha-setu1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945227552069:android:457f7cb33e99b541c6da2c",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPdL8jPVF4TEXNOLVa3Jdu8eTBg3k0L1E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

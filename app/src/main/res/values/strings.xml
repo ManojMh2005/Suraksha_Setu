@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Suraksha-Setu</string>
+
+    <string name="safe_circle">Safe Circle</string>
+    <string name="contact_name">Contact Name</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="add_contact">Add Contact</string>
+
+    <string name="location_permission_denied">Location permission denied</string>
+    <string name="location_coordinates">Lat: %1$.4f, Lng: %2$.4f</string>
+    <string name="location_unavailable">Unable to get location</string>
+    <string name="fill_all_fields">Please fill all fields</string>
+    <string name="signup_success">Account created successfully!</string>
+
+</resources>
