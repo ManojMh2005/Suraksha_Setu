@@ -1,1 +1,397 @@
+# 🛡️ Suraksha-Setu — Hyper-Local Safety Network
+
+> *"Setu" means Bridge. Suraksha-Setu bridges the gap between danger and safety — one neighbor at a time.*
+
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Language](https://img.shields.io/badge/Language-Java%20%2F%20Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FCM%20%2B%20Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
+
+---
+
+## 📖 Table of Contents
+
+- [The Problem](#-the-problem)
+- [Our Solution](#-our-solution)
+- [Key Features](#-key-features)
+- [User Flow](#-user-flow)
+- [Technical Architecture](#-technical-architecture)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Setup & Installation](#-setup--installation)
+- [API Configuration](#-api-configuration)
+- [Screenshots](#-screenshots)
+- [Impact Goals](#-impact-goals)
+- [Success Criteria](#-success-criteria)
+
+
+---
+
+## 🚨 The Problem
+
+In rural India, women and elderly citizens walking alone — especially at night — face serious safety risks. Existing SOS applications are designed to notify police or emergency services, creating a critical gap:
+
+- **Response Time**: Police may be kilometers away from a rural village.
+- **Unfamiliarity**: Emergency services may not know local terrain or the person in distress.
+- **Infrastructure Gaps**: Poor network coverage can delay official emergency calls.
+
+> In a village, the **true first responders** are neighbors, local shopkeepers, and community youth — people who are physically near, familiar with the area, and personally invested in their community's safety.
+
+Traditional SOS apps ignore this social infrastructure entirely.
+
+---
+
+## 💡 Our Solution
+
+**Suraksha-Setu** is a **Hyper-Local Safety Network** built for Bharat.
+
+Instead of routing distress signals to far-away control rooms, it instantly alerts a **Circle of Trust** — verified neighbors, family members, and registered community volunteers — within a **500-meter radius**. When danger strikes, help comes from the people who are *already there*.
+
+The app combines real-time geofencing, loud device alarms, and live audio streaming to create a community-first emergency response system.
+
+---
+
+## ✨ Key Features
+
+### 🔵 For Users in Distress
+| Feature | Description |
+|---|---|
+| **Safe-Circle** | Add up to 5 trusted contacts (neighbors, family, local shopkeepers) |
+| **Panic Trigger** | Shake phone or double-tap power button — works even in background |
+| **Large SOS Button** | High-visibility emergency button, usable in one tap under stress |
+| **Live GPS Sharing** | Automatically shares real-time coordinates with the Circle of Trust |
+| **Live Audio Stream** | Records and streams 30 seconds of ambient audio to trusted contacts |
+| **Silent Mode Alert** | Sends alerts without revealing the phone is being used |
+| **Fake Call Screen** | Decoy UI disguised as a phone call for covert activation |
+
+### 🟢 For Verified Volunteers / Responders
+| Feature | Description |
+|---|---|
+| **Volunteer Registration** | Local youth can register as "Verified Responders" in their area |
+| **Loud Alarm Alert** | Device plays a loud alarm sound when a nearby SOS is triggered |
+| **Proximity Filtering** | Alerts only reach volunteers within a 500m geofenced radius |
+| **Live Map View** | Shows exact location of the person in distress on a live map |
+| **Responder Dashboard** | Track active alerts, response history, and community impact |
+
+---
+
+## 🗺️ User Flow
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        USER JOURNEY                         │
+└─────────────────────────────────────────────────────────────┘
+
+  [Onboarding]
+       │
+       ▼
+  Register & Verify Phone Number (OTP via Firebase Auth)
+       │
+       ▼
+  Build Your Safe-Circle → Add up to 5 trusted contacts
+       │
+       ▼
+  Enable Permissions → Location, Microphone, Shake Sensor
+       │
+       ▼
+  ┌─── Normal Mode ───────────────────────────────────────┐
+  │   App runs silently in background                     │
+  │   SensorManager monitors for Shake gesture            │
+  │   Background service listens for Power button input   │
+  └───────────────────────────────────────────────────────┘
+       │
+       │  [EMERGENCY TRIGGERED]
+       │   Shake detected / SOS Button tapped / Power double-tap
+       ▼
+  GPS coordinates captured instantly
+       │
+       ▼
+  30-second audio recording begins (auto)
+       │
+       ▼
+  FCM High-Priority Alert sent to:
+    ├── All Safe-Circle members (direct contacts)
+    └── All Verified Volunteers within 500m geofence
+       │
+       ▼
+  Responders receive LOUD ALARM + Live Location Link
+       │
+       ▼
+  Responder navigates to user's live location
+       │
+       ▼
+  [RESOLVED] → Incident logged → Community safety score updated
+```
+
+---
+
+## 🏗️ Technical Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    SURAKSHA-SETU ARCHITECTURE                   │
+└─────────────────────────────────────────────────────────────────┘
+
+  ┌──────────────────────┐        ┌──────────────────────────────┐
+  │    ANDROID CLIENT    │        │        FIREBASE BACKEND      │
+  │                      │        │                              │
+  │  ┌────────────────┐  │  FCM   │  ┌──────────────────────┐   │
+  │  │ SensorManager  │──┼───────▶│  │  Cloud Messaging     │   │
+  │  │ (Shake / Power)│  │        │  │  (High Priority Push)│   │
+  │  └────────────────┘  │        │  └──────────────────────┘   │
+  │                      │        │                              │
+  │  ┌────────────────┐  │ Write  │  ┌──────────────────────┐   │
+  │  │  GPS / Fused   │──┼───────▶│  │    Cloud Firestore   │   │
+  │  │ Location API   │  │        │  │ (Users, Volunteers,  │   │
+  │  └────────────────┘  │        │  │  Incidents, Circles) │   │
+  │                      │        │  └──────────────────────┘   │
+  │  ┌────────────────┐  │        │                              │
+  │  │  Google Maps   │  │        │  ┌──────────────────────┐   │
+  │  │  Geofencing    │  │        │  │  Firebase Auth       │   │
+  │  │  API (500m)    │  │        │  │  (OTP Verification)  │   │
+  │  └────────────────┘  │        │  └──────────────────────┘   │
+  │                      │        │                              │
+  │  ┌────────────────┐  │        │  ┌──────────────────────┐   │
+  │  │  MediaRecorder │  │ Upload │  │  Firebase Storage    │   │
+  │  │  (Audio 30s)   │──┼───────▶│  │  (Audio Clips)       │   │
+  │  └────────────────┘  │        │  └──────────────────────┘   │
+  └──────────────────────┘        └──────────────────────────────┘
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Language** | Kotlin / Java | Android app development |
+| **UI** | XML Layouts + Material Design 3 | High-visibility, accessible UI |
+| **Auth** | Firebase Authentication | OTP-based phone verification |
+| **Database** | Cloud Firestore | Real-time user, volunteer & incident data |
+| **Push Alerts** | Firebase Cloud Messaging (FCM) | High-priority instant alerts |
+| **Storage** | Firebase Storage | Audio clip uploads |
+| **Location** | Fused Location Provider API | Precise GPS coordinates |
+| **Geofencing** | Google Geofencing API | 500m radius volunteer filtering |
+| **Maps** | Google Maps SDK for Android | Live location display |
+| **Sensors** | Android SensorManager | Shake gesture detection |
+| **Audio** | Android MediaRecorder | 30-second ambient audio capture |
+| **Background** | Foreground Service + WorkManager | Background SOS detection |
+| **Notifications** | NotificationManager (High Priority) | Loud alarm on volunteer devices |
+
+---
+
+## 📁 Project Structure
+
+```
+suraksha-setu/
+├── app/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/surakshasetu/
+│   │   │   │   ├── auth/
+│   │   │   │   │   ├── LoginActivity.kt
+│   │   │   │   │   └── OtpVerificationActivity.kt
+│   │   │   │   ├── home/
+│   │   │   │   │   ├── HomeActivity.kt
+│   │   │   │   │   └── SOSButtonFragment.kt
+│   │   │   │   ├── circle/
+│   │   │   │   │   ├── SafeCircleActivity.kt
+│   │   │   │   │   └── AddContactDialog.kt
+│   │   │   │   ├── volunteer/
+│   │   │   │   │   ├── VolunteerRegistrationActivity.kt
+│   │   │   │   │   └── ResponderDashboardActivity.kt
+│   │   │   │   ├── alert/
+│   │   │   │   │   ├── AlertActivity.kt
+│   │   │   │   │   └── LiveLocationActivity.kt
+│   │   │   │   ├── service/
+│   │   │   │   │   ├── ShakeDetectionService.kt
+│   │   │   │   │   ├── SOSForegroundService.kt
+│   │   │   │   │   └── FCMListenerService.kt
+│   │   │   │   ├── sensor/
+│   │   │   │   │   └── ShakeSensorManager.kt
+│   │   │   │   ├── audio/
+│   │   │   │   │   └── AudioRecorderManager.kt
+│   │   │   │   ├── genai/
+│   │   │   │   │   ├── GeminiApiClient.kt
+│   │   │   │   │   ├── AudioAnalyzer.kt
+│   │   │   │   │   └── AlertMessageGenerator.kt
+│   │   │   │   ├── geofence/
+│   │   │   │   │   └── GeofenceManager.kt
+│   │   │   │   └── utils/
+│   │   │   │       ├── LocationUtils.kt
+│   │   │   │       ├── NotificationUtils.kt
+│   │   │   │       └── PermissionUtils.kt
+│   │   │   ├── res/
+│   │   │   │   ├── layout/
+│   │   │   │   ├── drawable/
+│   │   │   │   ├── values/
+│   │   │   │   └── raw/         ← alarm sounds
+│   │   │   └── AndroidManifest.xml
+│   └── build.gradle
+├── google-services.json
+├── build.gradle
+└── README.md
+```
+
+---
+
+## ⚙️ Setup & Installation
+
+### Prerequisites
+- Android Studio Hedgehog (2023.1.1) or later
+- Android SDK API Level 26 (Oreo) or higher
+- A Firebase Project (Blaze plan recommended for Cloud Functions)
+- Google Cloud Project with Maps SDK & Geofencing API enabled
+
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/your-username/suraksha-setu.git
+cd suraksha-setu
+```
+
+### Step 2: Firebase Setup
+1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project.
+2. Add an Android app with your package name (`com.surakshasetu`).
+3. Download `google-services.json` and place it in the `/app` directory.
+4. Enable **Authentication** → Phone Number sign-in.
+5. Enable **Cloud Firestore** in test mode.
+6. Enable **Firebase Storage**.
+7. Enable **Firebase Cloud Messaging**.
+
+### Step 3: Google Maps & Geofencing
+1. Go to [Google Cloud Console](https://console.cloud.google.com/).
+2. Enable **Maps SDK for Android** and **Geofencing API**.
+3. Generate an API key and restrict it to your app's package name + SHA-1.
+
+### Step 4: Configure API Keys
+Create a `local.properties` file (never commit this):
+```properties
+MAPS_API_KEY=your_google_maps_api_key_here
+```
+
+Reference them in `build.gradle (app)`:
+```gradle
+android {
+    defaultConfig {
+        manifestPlaceholders = [MAPS_API_KEY: localProperties['MAPS_API_KEY']]
+    }
+}
+```
+
+### Step 5: Build & Run
+```bash
+# Sync Gradle, then run on device or emulator
+./gradlew assembleDebug
+```
+
+> ⚠️ **Important:** Test shake detection and background SOS on a **physical Android device**. Emulators do not support accelerometer sensors or FCM reliably.
+
+---
+
+## 🔑 API Configuration
+
+### Firestore Data Model
+
+```
+/users/{userId}
+  ├── name: String
+  ├── phone: String
+  ├── location: GeoPoint
+  ├── safeCircle: [userId1, userId2, ...]
+  └── isVolunteer: Boolean
+
+/volunteers/{userId}
+  ├── name: String
+  ├── location: GeoPoint
+  ├── fcmToken: String
+  ├── isActive: Boolean
+  └── responseCount: Int
+
+/incidents/{incidentId}
+  ├── triggeredBy: userId
+  ├── timestamp: Timestamp
+  ├── location: GeoPoint
+  ├── audioUrl: String
+  ├── threatLevel: String
+  ├── respondedBy: [userId1, ...]
+  └── status: "ACTIVE" | "RESOLVED"
+```
+
+### FCM Alert Payload
+```json
+{
+  "message": {
+    "token": "<responder_fcm_token>",
+    "android": {
+      "priority": "HIGH",
+      "notification": {
+        "title": "🚨 SOS ALERT NEARBY",
+        "body": "Priya Sharma needs help — 340m from you",
+        "sound": "sos_alarm",
+        "channel_id": "sos_channel"
+      }
+    },
+    "data": {
+      "type": "SOS_ALERT",
+      "incidentId": "abc123",
+      "latitude": "18.5204",
+      "longitude": "73.8567",
+      "threatLevel": "HIGH"
+    }
+  }
+}
+```
+
+---
+
+## 📸 Screenshots
+
+| Login Screen | SOS Home | Safety Circle | Profile |
+|:---:|:---:|:---:|:---:|
+| ![Login](screenshot_login.jpg) | ![SOS](screenshot_sos.jpg) | ![Safety Circle](screenshot_safecircle.jpg) | ![Profile](screenshot_profile.jpg) |
+| *Sign in with Full Name, Email & Password* | *Large SOS button — Hold to alert Safety Circle* | *Add trusted contacts to your Safety Circle* | *User profile with Safety Status: PROTECTED* |
+
+---
+
+## 🎯 Impact Goals
+
+### 👩 Women's Safety
+Suraksha-Setu creates a **digital neighborhood watch** specifically designed for rural women entering the workforce — domestic workers, ASHA workers, students — who travel alone during early mornings or late evenings.
+
+### 🤝 Social Cohesion
+By formalizing the role of community youth as **Verified Responders**, the app builds a culture of civic responsibility and strengthens the existing "Neighborhood Watch" ethos through technology.
+
+### ⚡ Emergency Efficiency
+By routing alerts to people who are **physically nearby**, Suraksha-Setu dramatically reduces the time between distress and physical intervention — from the typical 15-30 minutes of police response to **under 2 minutes** with local volunteers.
+
+### 🌾 Rural-First Design
+- Works on **low-end Android devices** (API 26+)
+- Minimal data usage for alerts
+- Designed for **intermittent network conditions**
+- UI supports **low-literacy users** (icons + large text + voice feedback)
+
+---
+
+## ✅ Success Criteria
+
+| Criteria | Implementation | Status |
+|---|---|---|
+| Shake gesture triggers alert in background | `SensorManager` inside `ForegroundService` | 🔲 |
+| Alert includes live GPS coordinates | Fused Location API at time of trigger | 🔲 |
+| High-visibility UI with large SOS button | Material Design 3, 120dp+ button, red contrast | 🔲 |
+| FCM alert delivered under 3 seconds | High-priority FCM with data payload | 🔲 |
+| Audio recorded and uploaded automatically | `MediaRecorder` → Firebase Storage | 🔲 |
+| Only volunteers within 500m are alerted | Google Geofencing API radius filter | 🔲 |
+| App works on low-end devices (API 26+) | Tested on Android Oreo emulator | 🔲 |
+
+
+
+<div align="center">
+
+**Built with ❤️ for Bharat**
+
+*Suraksha-Setu — Because safety is a community responsibility.*
+
+⭐ Star this repo if this project inspires you | 🍴 Fork it to build your own version
+
+</div>
 
